@@ -3,8 +3,14 @@ Hardware
 
 * RaspberryPi B with 5.25V 2A power supply
 * Cambridge Audio DacMagic
-* Samsung USB-DVDROM (TODO: version)
-* USB wifi with external antenna (TODO: version)
+* Samsung USB DVD writer SE-208
+* Generic wifi USB dongle with external antenna
+* Plexgear 7-port USB hub with external power (to help drive the DVD)
+
+The DAC is connected to one of the two onboard USB ports of the RPi.  The DVD and the wifi dongle are connected to the USB hub which is in turn connected to the other RPi USB port.  (Having the DAC on the USB hub results in glitches in the sound, which are much more rare with less stuff in the signal path.)
+
+The DVD isn't very good, it takes some 15 seconds for cdrdao to start ripping.  A quieter, more well-behaved CD transport would be nice.
+
 
 Software
 ========
