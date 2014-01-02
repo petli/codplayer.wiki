@@ -2,10 +2,10 @@ Hardware
 ========
 
 * RaspberryPi B with 5.25V 2A power supply
-* Cambridge Audio DacMagic
-* Samsung USB DVD writer SE-208
-* Generic wifi USB dongle with external antenna
-* Plexgear 7-port USB hub with external power (to help drive the DVD)
+* Cambridge Audio DacMagic (0d8c:000c C-Media Electronics, Inc. Audio Adapter)
+* Samsung USB DVD writer SE-208 (04fc:05da Sunplus Technology Co., Ltd)
+* Generic wifi USB dongle with external antenna (148f:5370 Ralink Technology, Corp. RT5370 Wireless Adapter)
+* Plexgear 7-port USB hub with external power (to help drive the DVD) (1a40:0201 Terminus Technology Inc. FE 2.1 7-port Hub)
 
 The DAC is connected to one of the two onboard USB ports of the RPi.  The DVD and the wifi dongle are connected to the USB hub which is in turn connected to the other RPi USB port.  (Having the DAC on the USB hub results in glitches in the sound, which are much more rare with less stuff in the signal path.)
 
