@@ -2,7 +2,7 @@ Hardware
 ========
 
 * RaspberryPi B with 5.25V 2A power supply
-* Cambridge DacMagic
+* Cambridge Audio DacMagic
 * Samsung USB-DVDROM (TODO: version)
 * USB wifi with external antenna (TODO: version)
 
@@ -19,7 +19,7 @@ The Volumio web interface want to administer the system, so for now I disable it
 
 Disable volumio account, change password on pi and root.  Change `/etc/sudoers` to remove access for volumio account and require password for all accounts in sudo group.
 
-Set up wifi, and don't waste time attempting setting up `eth0` in `/etc/network/interfaces`
+Set up wifi, and disable `eth0` to not waste boot time attempting to get a dhcp lease. `/etc/network/interfaces`:
 
     auto lo
     iface lo inet loopback
