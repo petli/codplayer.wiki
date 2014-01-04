@@ -16,7 +16,10 @@ Software
 ========
 
 * Volumio.org Raspbian dist (beta 1)
-* Kernel 3.10.25
+* Kernel 3.10.25 with USB audio buffer size fixes backported from 3.13-RCx: https://github.com/petli/linux/tree/rpi-3.10-usb-sound-backport
+
+Kernel compilation documenation: http://elinux.org/RPi_Kernel_Compilation
+
 
 System setup
 ============
@@ -53,7 +56,7 @@ Re-enabling some services:
 
     sudo apt-get install rsyslog
 
-Ensure that the DAC is always ALSA card 0, and work around logs being spammed with "delay: estimated X actual Y" messages. `/etc/modprobe.d/usb-dac.conf`:
+Ensure that the DAC is always ALSA card 0, and work around logs being spammed with "delay: estimated X actual Y" messages (just a problem on the standard kernel). `/etc/modprobe.d/usb-dac.conf`:
 
     options snd slots=snd-usb-audio
     options snd-usb-audio nrpacks=1
@@ -61,6 +64,8 @@ Ensure that the DAC is always ALSA card 0, and work around logs being spammed wi
 Force performance CPU scaling (but no overclocking yet), in `/etc/rc.local`:
 
     echo performance > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+
+Added `dwc_otg.fiq_split_enable=0` to `/boot/cmdline.txt`.
 
 `/etc/fstab` (reduced ramdisk size):
 
