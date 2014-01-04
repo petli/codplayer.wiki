@@ -21,8 +21,8 @@ Software
 Kernel compilation documenation: http://elinux.org/RPi_Kernel_Compilation
 
 
-System setup
-============
+General system setup
+====================
 
 The Volumio web interface want to administer the system, so for now I disable it all to avoid having it overwrite my own config.
 
@@ -56,17 +56,6 @@ Re-enabling some services:
 
     sudo apt-get install rsyslog
 
-Ensure that the DAC is always ALSA card 0, and work around logs being spammed with "delay: estimated X actual Y" messages (just a problem on the standard kernel). `/etc/modprobe.d/usb-dac.conf`:
-
-    options snd slots=snd-usb-audio
-    options snd-usb-audio nrpacks=1
-
-Force performance CPU scaling (but no overclocking yet), in `/etc/rc.local`:
-
-    echo performance > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
-
-Added `dwc_otg.fiq_split_enable=0` to `/boot/cmdline.txt`.
-
 `/etc/fstab` (reduced ramdisk size):
 
     /dev/mmcblk0p3 /               ext4    noatime,nouser_xattr,errors=remount-ro 0       1
@@ -76,6 +65,21 @@ Added `dwc_otg.fiq_split_enable=0` to `/boot/cmdline.txt`.
     turf.haga:/home /mnt/turf/home nfs noatime,rw,nodev,nosuid 0 0
 
 `/etc/crontab`: change hourly jobs into daily jobs.
+
+Sound-specific setup
+====================
+
+Very important: add `dwc_otg.fiq_split_enable=0` to `/boot/cmdline.txt` to avoid pops and crackles in the sound.
+
+Ensure that the DAC is always ALSA card 0, and set `nrpacks=1` to avoid logs being spammed with "delay: estimated X actual Y" messages (just a problem on the standard kernel, not with the patched one). `/etc/modprobe.d/usb-dac.conf`:
+
+    options snd slots=snd-usb-audio
+    options snd-usb-audio nrpacks=1
+
+Force performance CPU scaling (but no overclocking yet), in `/etc/rc.local`:
+
+    echo performance > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+
 
 codplayer setup
 ===============
