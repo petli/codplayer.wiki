@@ -92,5 +92,5 @@ Start codplayer in `/etc/rc.local` (TODO: move into proper RC script):
     chown pi.pi /var/run/codplayer
     su -c codplayerd pi
     sudo -u pi /usr/local/bin/trigger_rpi_cdrom_udev.sh >/var/run/codplayer/trigger.log 2>&1 &
-    sudo -u pi nohup /usr/local/bin/codctl_widget /etc/webcontrolwidget.json >/var/run/codplayer/webcontrol.log
+    sudo -u pi /usr/local/bin/codctl_widget /etc/webcontrolwidget.json >/var/run/codplayer/webcontrol.log 2>&1 &
 
