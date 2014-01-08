@@ -90,7 +90,7 @@ Start codplayer in `/etc/rc.local` (TODO: move into proper RC script):
 
     mkdir -p /var/run/codplayer
     chown pi.pi /var/run/codplayer
-    su -c codplayerd pi
+    sudo -u pi codplayerd
     sudo -u pi /usr/local/bin/trigger_rpi_cdrom_udev.sh >/var/run/codplayer/trigger.log 2>&1 &
     sudo -u pi /usr/local/bin/codctl_widget /etc/webcontrolwidget.json >/var/run/codplayer/webcontrol.log 2>&1 &
-
+    /usr/local/bin/codmousectl /dev/input/by-id/usb-MLK_Trust_Mouse-event-mouse > /var/run/codplayer/mouse.log 2>&1 &
