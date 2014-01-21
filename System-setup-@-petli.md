@@ -1,24 +1,36 @@
 Hardware
 ========
 
+Actual stuff:
+
+<img src="http://brugd.ctrl-c.liu.se/~petli/misc/codcomponents.png">
+
 * RaspberryPi B with 5.25V 2A power supply
 * Cambridge Audio DacMagic (0d8c:000c C-Media Electronics, Inc. Audio Adapter)
-* Samsung USB DVD writer SE-208 (04fc:05da Sunplus Technology Co., Ltd)
-* Generic wifi USB dongle with external antenna (148f:5370 Ralink Technology, Corp. RT5370 Wireless Adapter)
-* Plexgear 7-port USB hub with external power (to help drive the DVD) (1a40:0201 Terminus Technology Inc. FE 2.1 7-port Hub)
+* SATA Bluray reader
+* USB-SATA adapter with external power
+* Wifi USB dongle with external antenna (148f:5370 Ralink Technology, Corp. RT5370 Wireless Adapter)
+* A small wireless USB mouse (as remote control)
+* USB-hub, 4 ports, no external power
 
-The DAC is connected to one of the two onboard USB ports of the RPi.  The DVD and the wifi dongle are connected to the USB hub which is in turn connected to the other RPi USB port.  (Having the DAC on the USB hub results in glitches in the sound, which are much more rare with less stuff in the signal path.)
+Conceptual setup:
 
-The DVD isn't very good, it takes some 15 seconds for cdrdao to start ripping.  A quieter, more well-behaved CD transport would be nice.
+<img src="http://brugd.ctrl-c.liu.se/~petli/misc/codsetup.png">
+
+The DAC is connected to one of the two onboard USB ports of the RPi.  The DVD and the wifi dongle are connected to the USB hub which is in turn connected to the other RPi USB port.  (Always a good idea to reduce the signal path for the time-critical USB audio).
+
+A proper CD/Bluray reader with a USB-SATA adapter is much better than typical USB DVD readers.  The latter are fiddly, the slim drive wears the discs, and can take a long time to figure out how to start ripping.
 
 
 Software
 ========
 
 * Volumio.org Raspbian dist (beta 1)
-* Kernel 3.10.25 with USB audio buffer size fixes backported from 3.13-RCx: https://github.com/petli/linux/tree/rpi-3.10-usb-sound-backport
+* Kernel 3.10.25 
 
-Kernel compilation documenation: http://elinux.org/RPi_Kernel_Compilation
+(I did a backport to 3.10.25 with USB audio buffer size fixes from 3.13-RCx: https://github.com/petli/linux/tree/rpi-3.10-usb-sound-backport Kernel compilation documenation: http://elinux.org/RPi_Kernel_Compilation  
+
+However, I had some USB bus issues affecting just about everything connected, so I've reverted to the stock kernel to see if the problem appears with that one too.)
 
 
 General system setup
