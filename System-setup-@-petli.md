@@ -113,7 +113,7 @@ Software
 *Update in process.  This will document
 
 * Rasbian from http://www.raspberrypi.org/downloads/
-* Kernel 3.12.28  with USB audio buffer size fixes from 3.13 (branch TBD: https://github.com/petli/linux/tree/rpi-3.12.28-usb-sound-backport)
+* Kernel 3.12.28 with USB audio buffer size fixes backported from 3.13 
 
 TODO: upload pre-built kernel and modules.
 
@@ -121,12 +121,98 @@ TODO: upload pre-built kernel and modules.
 General system setup
 ====================
 
-Update the Raspbian packages:
+The following steps sets up a plain Raspbian to run codplayer with a USB DAC, WIFI network and accessing the disc database over NFS.
+
+If the system no longer boots properly after one of the steps, you can always mount the SD card in a Linux box and try to fix the botched files.
+
+## Configure network
+
+Change `/etc/network/interfaces`:
+
+    auto lo
+    iface lo inet loopback
+    
+    # auto eth0
+    iface eth0 inet dhcp
+    
+    auto wlan0
+    iface wlan0 inet dhcp
+          wpa-ssid ABC
+          wpa-psk XYZ
+
+Replace ABC and XYZ with the wifi network and password.  `eth0` is disabled to not waste boot time attempting to get a dhcp lease.
+
+
+## Update the Raspbian packages
 
     sudo apt-get update
     sudo apt-get upgrade
 
-Update the kernel and firmware.  This command will move it to 3.12.28+, matching the kernel above:
+
+## Update the kernel and firmware 
+
+This command will move it to 3.12.28+, matching the kernel above:
 
     sudo rpi-update 973de697f8f72cb768b7609eae93bf1bdc27ce56
 
+Reboot and make sure this kernel works.
+
+
+## Install patched kernel
+
+Replace that freshly fetched kernel with the patched version above.  This step can be done on a Linux box by mounting the SD card, instead of downloading it.  If so, adjust the paths to the local media.
+
+Replace `/boot/kernel.img` with the patched version.  Keep a copy of the old one.
+
+Unpack the patched modules:
+
+    cd /
+    tar xjvf linux-modules-3.12.28pl.tar.bz2
+
+Reboot again and make sure this kernel works.  You can tell that the patched kernel is running by running `uname -a`, and that the USB module is patched by running `modinfo snd-usb-audio` and checking that there is no `nrpacks` parameter listed.
+
+
+## Setup NFS
+
+Install and enable the necessary daemons:
+
+    sudo apt-get install nfs-common
+    sudo update-rc.d rpcbind enable
+    sudo update-rc.d nfs-common enable
+
+Add the mountpoints to '/etc/fstab` (do not remove any existing lines, and change server names and paths to match your system):
+
+    turf.haga:/data/music/coddb /mnt/turf/coddb nfs noatime,rw,nodev,nosuid 0 0
+    turf.haga:/home /mnt/turf/home nfs noatime,rw,nodev,nosuid 0 0
+
+
+## Disable hourly cron jobs
+
+To avoid hourly cron jobs messing with playback, change `/etc/crontab` to make them daily:
+
+```
+# m h dom mon dow user	command
+17 5	* * *	root    cd / && run-parts --report /etc/cron.hourly
+25 5	* * *	root	test -x /usr/sbin/anacron || ( cd / && run-parts --report /etc/cron.daily )
+47 5	* * 7	root	test -x /usr/sbin/anacron || ( cd / && run-parts --report /etc/cron.weekly )
+52 5	1 * *	root	test -x /usr/sbin/anacron || ( cd / && run-parts --report /etc/cron.monthly )
+```
+
+## Disable some services
+
+These are no use:
+
+    sudo update-rc.d dbus disable
+    sudo update-rc.d triggerhappy disable
+
+
+Sound-specific setup
+====================
+
+Ensure that the DAC is always ALSA card 0.  Create the file `/etc/modprobe.d/usb-dac.conf` with this line:
+
+    options snd slots=snd-usb-audio
+
+Force performance CPU scaling by adding this line to `/etc/rc.local` (before any `exit 0`):
+
+    echo performance > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
