@@ -27,8 +27,8 @@ Software
 * Rasbian from http://www.raspberrypi.org/downloads/
 * Kernel 3.12.28 with USB audio buffer size fixes backported from 3.13 
 
-TODO: upload pre-built kernel and modules.
-
+Prebuilt kernel and modules with the backport are available here:
+https://github.com/petli/linux/releases/tag/3.12.28pl
 
 The following steps sets up a plain Raspbian to run codplayer with a USB DAC, WIFI network and accessing the disc database over NFS.
 
