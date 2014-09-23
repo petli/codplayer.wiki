@@ -110,18 +110,18 @@ Start codplayer in `/etc/rc.local` (TODO: move into proper RC script):
 Software
 ========
 
-*Update in process.  This will document
-
 * Rasbian from http://www.raspberrypi.org/downloads/
 * Kernel 3.12.28 with USB audio buffer size fixes backported from 3.13 
 
 TODO: upload pre-built kernel and modules.
 
 
+The following steps sets up a plain Raspbian to run codplayer with a USB DAC, WIFI network and accessing the disc database over NFS.
+
 General system setup
 ====================
 
-The following steps sets up a plain Raspbian to run codplayer with a USB DAC, WIFI network and accessing the disc database over NFS.
+This assumes that a standard Raspbian has already been installed and is running.
 
 If the system no longer boots properly after one of the steps, you can always mount the SD card in a Linux box and try to fix the botched files.
 
@@ -335,7 +335,9 @@ alsa_card = 'default'
 file_play_speed = 10
 ```
 
+## Testing the setup
 
+Run `~/cod/bin/codplayerd -d` to run codplayer without forking it as a background daemon.  See if it logs any errors.  This line is OK if the USB DAC isn't connected yet:
 
-
+    c_alsa_sink: error opening card: No such file or directory
 
