@@ -21,7 +21,6 @@ The DAC is connected to one of the two onboard USB ports of the RPi.  The DVD an
 
 A proper CD/Bluray reader with a USB-SATA adapter is much better than typical USB DVD readers.  The latter are fiddly, the slim drive wears the discs, and can take a long time to figure out how to start ripping.
 
-
 Software
 ========
 
@@ -103,3 +102,31 @@ Start codplayer in `/etc/rc.local` (TODO: move into proper RC script):
     sudo -u pi /usr/local/bin/trigger_rpi_cdrom_udev.sh >/var/run/codplayer/trigger.log 2>&1 &
     sudo -u pi /usr/local/bin/codctl_widget /etc/webcontrolwidget.json >/var/run/codplayer/webcontrol.log 2>&1 &
     /usr/local/bin/codmousectl /dev/input/by-id/usb-MLK_Trust_Mouse-event-mouse > /var/run/codplayer/mouse.log 2>&1 &
+
+***
+
+*Update in progress, documented below*
+
+Software
+========
+
+*Update in process.  This will document
+
+* Rasbian from http://www.raspberrypi.org/downloads/
+* Kernel 3.12.28  with USB audio buffer size fixes from 3.13 (branch TBD: https://github.com/petli/linux/tree/rpi-3.12.28-usb-sound-backport)
+
+TODO: upload pre-built kernel and modules.
+
+
+General system setup
+====================
+
+Update the Raspbian packages:
+
+    sudo apt-get update
+    sudo apt-get upgrade
+
+Update the kernel and firmware.  This command will move it to 3.12.28+, matching the kernel above:
+
+    sudo rpi-update 973de697f8f72cb768b7609eae93bf1bdc27ce56
+
