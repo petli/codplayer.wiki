@@ -213,6 +213,129 @@ Ensure that the DAC is always ALSA card 0.  Create the file `/etc/modprobe.d/usb
 
     options snd slots=snd-usb-audio
 
+Create `~/.asoundrc` to set the default card to the USB card:
+
+    pcm.0 { type hw; card 0; }
+    ctl.0 { type hw; card 0; }
+    pcm.!default pcm.0
+    ctl.!default ctl.0
+
 Force performance CPU scaling by adding this line to `/etc/rc.local` (before any `exit 0`):
 
     echo performance > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+
+
+codplayer setup
+===============
+
+Following the steps in `INSTALL.md` to install all dependencies and install codplayer in a virtualenv with pip.
+
+Install the `/etc/udev/rules.d/99-codplayer.rules` script to trigger playback when a CD is inserted.  This also requires that `codctl` is found in `PATH`, easiest with a symlink:
+
+    sudo ln -s ~/cod/bin/codctl /usr/local/bin/codctl
+
+Start codplayer by adding these lines to `/etc/rc.local` (before any `exit 0` line): 
+
+    mkdir -p /var/run/codplayer
+    chown pi.pi /var/run/codplayer
+    sudo -u pi /home/pi/cod/bin/codplayerd
+
+Since codplayer logs a lot and continuously updates state files, these are stored in ramdisk on /var/run to avoid wearing out the SD card with writes.  Since it's a ramdisk, the dir must be setup on each boot.
+
+## Configuration
+
+Configure codplayer in `~/cod/local/etc/codplayer.conf`.  This configuration matches the setup above, and allows remote control over ZeroMQ:
+
+```
+# This is really -*-python-*-
+
+from codplayer.state import FilePublisherFactory
+from codplayer.command import FifoCommandFactory
+
+# ZeroMQ-related config factories
+from codplayer.zeromq import ZMQPublisherFactory, ZMQCommandFactory
+
+zmq_command = ZMQCommandFactory('tcp://0.0.0.0:7923')
+zmq_publisher = ZMQPublisherFactory(address = 'tcp://0.0.0.0:7924',
+                                    command_factory = zmq_command)
+
+
+database = '/mnt/turf/coddb'
+
+# Drop privs to this user and group if not None and started as root
+user = None
+group = None
+
+# Various interface files
+pid_file = '/var/run/codplayer/codplayer.pid'
+
+log_file = '/var/run/codplayer/codplayer.log'
+
+# List ways to send command to the player
+commands = [
+    # Uncomment to disable sending commands over ZeroMQ
+    zmq_command,
+
+    # Accept commands over a plain FIFO
+    FifoCommandFactory('/var/run/codplayer/codplayer.fifo'),
+]
+
+
+# List of ways to publish (and get) player state
+publishers = [
+    # Uncomment to disable ZeroMQ publishing of state
+    zmq_publisher,
+
+    # Publish state and current disc to JSON files
+    FilePublisherFactory(
+        state_path = '/var/run/codplayer/codplayer.state',
+        rip_state_path = '/var/run/codplayer/codplayer.ripstate',
+        disc_path = '/var/run/codplayer/codplayer.disc'),
+]
+
+cdrom_device = '/dev/sr0'
+
+cdrom_read_speed = 16
+
+# Path to the cdrdao binary - the options are added by codplayer
+cdparanoia_command = '/usr/bin/cdparanoia'
+cdrdao_command = '/usr/bin/cdrdao'
+
+eject_command = '/usr/bin/eject'
+
+# Audio device type, one of:
+#
+#   file: test device saving audio to a file in current directory
+#
+#   alsa: play sound using ALSA
+#
+audio_device_type = 'alsa'
+
+# If True, allow starting player even if audio device can't be opened.
+# If False, player will not start on device open errors.
+start_without_device = True
+
+
+# If True, log the performance of some key parts of the player
+log_performance = False
+
+#
+# ALSA device configuration
+#
+
+alsa_card = 'default'
+
+
+#
+# File device configuration
+#
+
+# Simulated playback speed. 0 means no delay at all, 1 more-or-less
+# realtime, > 1 faster than real playback.
+file_play_speed = 10
+```
+
+
+
+
+
