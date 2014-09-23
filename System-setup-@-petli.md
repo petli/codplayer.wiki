@@ -154,11 +154,14 @@ Install the `/etc/udev/rules.d/99-codplayer.rules` script to trigger playback wh
 
     sudo ln -s ~/cod/bin/codctl /usr/local/bin/codctl
 
+Install the `/usr/local/bin/trigger_rpi_cdrom_udev.sh` script.
+
 Start codplayer by adding these lines to `/etc/rc.local` (before any `exit 0` line): 
 
     mkdir -p /var/run/codplayer
     chown pi.pi /var/run/codplayer
     sudo -u pi /home/pi/cod/bin/codplayerd
+    sudo -u pi /usr/local/bin/trigger_rpi_cdrom_udev.sh >/var/run/codplayer/trigger.log 2>&1 &
 
 Since codplayer logs a lot and continuously updates state files, these are stored in ramdisk on /var/run to avoid wearing out the SD card with writes.  Since it's a ramdisk, the dir must be setup on each boot.
 
