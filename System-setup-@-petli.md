@@ -152,10 +152,9 @@ If you intend to use the codlcd or codlircd daemons, additional packages are nee
 
     apt-get install python-smbus lirc
 
-Add these two lines to `/etc/modules` to activate the lirc kernel module, listening on the GPIO pins used by the control board:
+Add this line to `/boot/config.txt` to activate the lirc kernel module, listening on the GPIO pins used by the control board:
 
-    lirc_dev
-    lirc_rpi gpio_in_pin=4 gpio_out_pin=8
+    dtoverlay=lirc-rpi,gpio_out_pin=8,gpio_in_pin=4
 
 Use these settings in `/etc/lirc/hardware.conf`:
 
