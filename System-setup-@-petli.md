@@ -145,6 +145,27 @@ Create `~/.asoundrc` to set the default card to the USB card:
     ctl.!default ctl.0
 
 
+LCD/IR-specific setup
+=====================
+
+If you intend to use the codlcd or codlircd daemons, additional packages are needed:
+
+    apt-get install python-smbus lirc
+
+Add these two lines to `/etc/modules` to activate the lirc kernel module, listening on the GPIO pins used by the control board:
+
+    lirc_dev
+    lirc_rpi gpio_in_pin=4 gpio_out_pin=8
+
+Use these settings in `/etc/lirc/hardware.conf`:
+
+    DRIVER="default"
+    DEVICE="/dev/lirc0"
+    MODULES="lirc_rpi"
+
+Copy https://github.com/petli/codplayer/blob/master/etc/lirc/cyrus-commander.conf to `/etc/lirc/lircd.conf`.
+
+
 codplayer setup
 ===============
 
