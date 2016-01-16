@@ -25,10 +25,6 @@ Software
 ========
 
 * Rasbian from http://www.raspberrypi.org/downloads/
-* Kernel 3.12.28 with USB audio buffer size fixes backported from 3.13 
-
-Prebuilt kernel and modules with the backport are available here:
-https://github.com/petli/linux/releases/tag/3.12.28pl
 
 The following steps sets up a plain Raspbian to run codplayer with a USB DAC, WIFI network and accessing the disc database over NFS.
 
@@ -63,28 +59,6 @@ Replace ABC and XYZ with the wifi network and password.  `eth0` is disabled to n
     sudo apt-get upgrade
 
 
-## Update the kernel and firmware 
-
-This command will move it to 3.12.28+, matching the kernel above:
-
-    sudo rpi-update 973de697f8f72cb768b7609eae93bf1bdc27ce56
-
-Reboot and make sure this kernel works.
-
-
-## Install patched kernel
-
-Replace that freshly fetched kernel with the patched version above.  This step can be done on a Linux box by mounting the SD card, instead of downloading it.  If so, adjust the paths to the local media.
-
-Replace `/boot/kernel.img` with the patched version.  Keep a copy of the old one.
-
-Unpack the patched modules:
-
-    cd /
-    tar xjvf linux-modules-3.12.28pl.tar.bz2
-
-Reboot again and make sure this kernel works.  You can tell that the patched kernel is running by running `uname -a`, and that the USB module is patched by running `modinfo snd-usb-audio` and checking that there is no `nrpacks` parameter listed.
-
 ## Disable CPU low-power modes
 
 Force performance CPU scaling by adding this line to `/etc/rc.local` (before any `exit 0`):
@@ -101,8 +75,7 @@ Install and enable the necessary daemons:
 
 Add the mountpoints to '/etc/fstab` (do not remove any existing lines, and change server names and paths to match your system):
 
-    turf.haga:/data/music/coddb /mnt/turf/coddb nfs noatime,rw,nodev,nosuid 0 0
-    turf.haga:/home /mnt/turf/home nfs noatime,rw,nodev,nosuid 0 0
+    my.nfs.server:/data/music/coddb /mnt/coddb nfs noatime,rw,nodev,nosuid 0 0
 
 
 ## Disable hourly cron jobs
@@ -162,7 +135,7 @@ Use these settings in `/etc/lirc/hardware.conf`:
     DEVICE="/dev/lirc0"
     MODULES="lirc_rpi"
 
-Copy https://github.com/petli/codplayer/blob/master/etc/lirc/cyrus-commander.conf to `/etc/lirc/lircd.conf`.
+Install a `/etc/lirc/lircd.conf` that matches your remote.  A config file for Cyrus Commander is available at https://github.com/petli/codplayer/blob/master/etc/lirc/cyrus-commander.conf
 
 
 codplayer setup
@@ -185,98 +158,6 @@ Start codplayer by adding these lines to `/etc/rc.local` (before any `exit 0` li
 
 Since codplayer logs a lot and continuously updates state files, these are stored in ramdisk on /var/run to avoid wearing out the SD card with writes.  Since it's a ramdisk, the dir must be setup on each boot.
 
-## Configuration
-
-Configure codplayer in `~/cod/local/etc/codplayer.conf`.  This configuration matches the setup above, and allows remote control over ZeroMQ:
-
-```
-# This is really -*-python-*-
-
-from codplayer.state import FilePublisherFactory
-from codplayer.command import FifoCommandFactory
-
-# ZeroMQ-related config factories
-from codplayer.zeromq import ZMQPublisherFactory, ZMQCommandFactory
-
-zmq_command = ZMQCommandFactory('tcp://0.0.0.0:7923')
-zmq_publisher = ZMQPublisherFactory(address = 'tcp://0.0.0.0:7924',
-                                    command_factory = zmq_command)
-
-
-database = '/mnt/turf/coddb'
-
-# Drop privs to this user and group if not None and started as root
-user = None
-group = None
-
-# Various interface files
-pid_file = '/var/run/codplayer/codplayer.pid'
-
-log_file = '/var/run/codplayer/codplayer.log'
-
-# List ways to send command to the player
-commands = [
-    # Uncomment to disable sending commands over ZeroMQ
-    zmq_command,
-
-    # Accept commands over a plain FIFO
-    FifoCommandFactory('/var/run/codplayer/codplayer.fifo'),
-]
-
-
-# List of ways to publish (and get) player state
-publishers = [
-    # Uncomment to disable ZeroMQ publishing of state
-    zmq_publisher,
-
-    # Publish state and current disc to JSON files
-    FilePublisherFactory(
-        state_path = '/var/run/codplayer/codplayer.state',
-        rip_state_path = '/var/run/codplayer/codplayer.ripstate',
-        disc_path = '/var/run/codplayer/codplayer.disc'),
-]
-
-cdrom_device = '/dev/sr0'
-
-cdrom_read_speed = 16
-
-# Path to the cdrdao binary - the options are added by codplayer
-cdparanoia_command = '/usr/bin/cdparanoia'
-cdrdao_command = '/usr/bin/cdrdao'
-
-eject_command = '/usr/bin/eject'
-
-# Audio device type, one of:
-#
-#   file: test device saving audio to a file in current directory
-#
-#   alsa: play sound using ALSA
-#
-audio_device_type = 'alsa'
-
-# If True, allow starting player even if audio device can't be opened.
-# If False, player will not start on device open errors.
-start_without_device = True
-
-
-# If True, log the performance of some key parts of the player
-log_performance = False
-
-#
-# ALSA device configuration
-#
-
-alsa_card = 'default'
-
-
-#
-# File device configuration
-#
-
-# Simulated playback speed. 0 means no delay at all, 1 more-or-less
-# realtime, > 1 faster than real playback.
-file_play_speed = 10
-```
 
 ## Testing the setup
 
